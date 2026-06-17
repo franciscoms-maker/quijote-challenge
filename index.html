@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quijote Challenge | Capítulos I - XX</title>
+    <style>
+        :root {
+            --bg-color: #f0f4f8;
+            --card-color: #ffffff;
+            --primary-color: #6c5ce7;
+            --primary-hover: #5b4cc4;
+            --text-main: #2d3436;
+            --text-muted: #636e72;
+            --correct-color: #00b894;
+            --wrong-color: #d63031;
+            --border-radius: 16px;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+
+        .quiz-container {
+            background-color: var(--card-color);
+            width: 100%;
+            max-width: 580px;
+            padding: 30px;
+            border-radius: var(--border-radius);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+            box-sizing: border-box;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .badge {
+            background-color: #e8f0fe;
+            color: var(--primary-color);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: inline-block;
+            margin-bottom: 10px;
+        }
+
+        h1 {
+            font-size: 24px;
+            margin: 0;
+            color: var(--text-main);
+            font-weight: 700;
+        }
+
+        .progress-bar-container {
+            background-color: #e2e8f0;
+            height: 6px;
+            border-radius: 3px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            background-color: var(--primary-color);
+            height: 100%;
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+
+        .question-text {
+            font-size: 17px;
+            line-height: 1.5;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .options-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-btn {
+            background-color: #f8fafc;
+            border: 2px solid #e2e8f0;
+            padding: 14px 16px;
+            border-radius: var(--border-radius);
+            font-size: 14px;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: var(--text-main);
+            font-family: inherit;
+            line-height: 1.4;
+            display: flex;
+            align-items: flex-start;
+        }
+
+        .option-prefix {
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-right: 10px;
+            min-width: 20px;
+        }
+
+        .option-btn:hover {
+            border-color: var(--primary-color);
+            background-color: #f1f3fe;
+            transform: translateY(-2px);
+        }
+
+        .option-btn.correct {
+            background-color: #e6f4ea;
+            border-color: var(--correct-color);
+            color: #137333;
+            font-weight: bold;
+        }
+        
+        .option-btn.correct .option-prefix {
+            color: #137333;
+        }
+
+        .option-btn.wrong {
+            background-color: #fce8e6;
+            border-color: var(--wrong-color);
+            color: #c5221f;
+        }
+
+        .option-btn.wrong .option-prefix {
+            color: #c5221f;
+        }
+
+        .footer-action {
+            margin-top: 25px;
+            min-height: 50px;
+        }
+
+        .next-btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            width: 100%;
+            padding: 15px;
+            border-radius: var(--border-radius);
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(108, 92, 231, 0.3);
+            transition: all 0.2s ease;
+            display: none;
+        }
+
+        .next-btn:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .result-screen {
+            text-align: center;
+        }
+
+        .circle-score {
+            width: 120px;
+            height: 120px;
+            background-color: #f1f3fe;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 20px auto;
+            font-size: 32px;
+            font-weight: bold;
+            color: var(--primary-color);
+            border: 4px solid var(--primary-color);
+        }
+
+        .result-msg {
+            font-size: 16px;
+            color: var(--text-muted);
+            line-height: 1.6;
+            margin-bottom: 25px;
+            padding: 0 10px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="quiz-container" id="app-container">
+    </div>
+
+<script>
+    // Banco completo de 60 preguntas (3 preguntas por capítulo del I al XX con 5 alternativas c/u)
+    const allQuestions = [
+        // CAPÍTULO I
+        { question: "Capítulo I: ¿Cuál era la edad aproximada de nuestro hidalgo Alonso Quijano al comenzar la crónica?", options: ["Alrededor de los treinta años", "Rozaba los cincuenta años", "Cerca de los setenta años", "Apenas cumplía veinticinco años", "Pasaba de los ochenta años"], correct: 1 },
+        { question: "Capítulo I: ¿Con qué elementos improvisó Don Quijote la parte de la celada (casco) que le faltaba?", options: ["Con cartones, barras de hierro y cintas", "Con madera labrada de un sauce", "Con cuero curtido de sus vacas", "Con láminas de cobre de la cocina", "Con fragmentos de un escudo antiguo"], correct: 0 },
+        { question: "Capítulo I: ¿De quién era originariamente la armadura que limpió y preparó Don Quijote para sus hazañas?", options: ["De un antiguo rey moro", "De un caballero francés desconocido", "De sus bisabuelos", "Comprada a un mercader de Toledo", "Un regalo del cura del pueblo"], correct: 2 },
+        
+        // CAPÍTULO II
+        { question: "Capítulo II: Al salir en su primera aventura, ¿qué crucial formalidad de la caballería nota Don Quijote que le falta?", options: ["No lleva suficiente dinero en su bolsa", "No posee un escudo con su emblema", "Olvidó pedirle la bendición a su ama", "No ha sido armado caballero oficialmente", "No tiene un mapa de la región de la Mancha"], correct: 3 },
+        { question: "Capítulo II: ¿Qué eran en realidad las 'dos distantes mozas' que Don Quijote vio paradas a la puerta de la venta?", options: ["Dos ricas herederas de un ducado", "Dos labradoras que vendían trigo", "Dos monjas que iban de camino", "Dos damas de la nobleza toledana", "Dos mujeres de clase humilde y de la vida alegre"], correct: 4 },
+        { question: "Capítulo II: ¿Qué sonido interpretó Don Quijote como una música de bienvenida a su llegada al supuesto 'castillo'?", options: ["El cantar de unos pájaros silvestres", "El silbato de un porquero que juntaba sus puercos", "El eco de las campanas de una iglesia", "El llamado de una trompeta real", "El ruido del viento entre los árboles"], correct: 1 },
+
+        // CAPÍTULO III
+        { question: "Capítulo III: ¿Dónde decide Don Quijote velar sus armas durante toda la noche en la venta?", options: ["En la capilla del supuesto castillo", "En un gran patio de la venta, sobre una pila de agua", "En la habitación principal junto al ventero", "En medio del camino real bajo la luna", "En el establo junto a Rocinante"], correct: 1 },
+        { question: "Capítulo III: ¿Por qué se desató una pelea entre Don Quijote y los arrieros en la venta?", options: ["Porque los arrieros se burlaron de su caballo Rocinante", "Porque intentaron robarle su lanza de noche", "Porque los arrieros quitaron las armas de la pila para dar agua a sus mulas", "Lograron descubrir que no era un caballero real", "Porque se negaron a pagarle los tributos de caballería"], correct: 2 },
+        { question: "Capítulo III: ¿Qué libro de registro utilizó el ventero simulando que era un manual cristiano para armar caballero a Don Quijote?", options: ["Un antiguo manuscrito de romances medievales", "El diario personal de sus viajes por España", "Un misal prestado por uno de los huéspedes", "Un libro donde anotaba la paja y la cebada que daba a los arrieros", "El cuaderno de deudas de la taberna"], correct: 3 },
+
+        // CAPÍTULO IV
+        { question: "Capítulo IV: ¿A quién le exige Don Quijote que jurara pagarle el dinero adeudado al joven Andrés?", options: ["Al cura de la parroquia vecina", "A unos mercaderes que venían de Toledo", "Al ventero que lo había armado caballero", "Al rey de España mediante una carta", "Al labrador Juan Haldudo, amo del muchacho"], correct: 4 },
+        { question: "Capítulo IV: ¿Qué querían ver los mercaderes toledanos antes de confesar que Dulcinea era la más hermosa del mundo?", options: ["Un poema escrito en su honor por Don Quijote", "Un retrato o pintura de la dama, aunque fuera del tamaño de un grano de trigo", "Una prueba de oro enviada por ella", "Un combate a muerte entre sus escuderos", "Una carta firmada por la propia Dulcinea"], correct: 1 },
+        { question: "Capítulo IV: ¿Por qué terminó Don Quijote apaleado y tirado en el suelo tras su encuentro con los mercaderes?", options: ["Porque Rocinante tropezó y cayó en mitad de la arremetida", "Porque su lanza se partió contra el escudo del mercader", "Porque los mercaderes usaban armas mágicas de fuego", "Porque Sancho Panza lo traicionó por la espalda", "Porque se desmayó debido al cansancio acumulado"], correct: 0 },
+
+        // CAPÍTULO V
+        { question: "Capítulo V: ¿Quién rescató a Don Quijote del suelo y lo llevó de vuelta a su aldea?", options: ["El cura y el barbero que salieron a buscarlo", "Un labrador vecino suyo llamado Pedro Alonso", "Un grupo de soldados de la Santa Hermandad", "Su fiel ama de llaves preocupada", "Un arriero que pasaba de casualidad"], correct: 1 },
+        { question: "Capítulo V: Durante su delirio provocado por los golpes, ¿con qué personaje literario se confunde Don Quijote mientras está tirado?", options: ["Con el rey Arturo buscando Camelot", "Con el valiente Cid Campeador", "Con el mago Merlín atrapado en la cueva", "Con el herido Valdovinos y luego con el moro Abindarráez", "Con Amadís de Gaula en la Peña Pobre"], correct: 3 },
+        { question: "Capítulo V: ¿A qué hora del día entró el vecino con Don Quijote a su aldea para evitar que los vieran avergonzados?", options: ["Al amanecer, cuando todos dormían", "A la hora de la siesta, bajo el sol fuerte", "A la hora de la cena familiar", "A mediodía exacto", "A la hora de la noche, estando ya oscuro"], correct: 4 },
+
+        // CAPÍTULO VI
+        { question: "Capítulo VI: ¿Quiénes lideraron el gran escrutinio y quema de libros en la biblioteca de Don Quijote?", options: ["La sobrina y el ama de llaves a solas", "Un juez de la Santa Hermandad", "El cura de la aldea y el barbero Maese Nicolás", "Los ancianos sabios del pueblo de la Mancha", "Un inquisidor venido de Toledo"], correct: 2 },
+        { question: "Capítulo VI: ¿Qué destino decidió darle el cura al libro 'La Galatea' de Miguel de Cervantes?", options: ["Mandarlo a quemar de inmediato por aburrido", "Perdonarle la vida por el momento y guardarlo esperando su corrección", "Regalárselo a la sobrina de Don Quijote", "Arrojarlo por la ventana al patio interior", "Traducirlo a otro idioma por su gran valor"], correct: 1 },
+        { question: "Capítulo VI: ¿Cuál era el argumento principal del ama de llaves para querer quemar todos los libros sin excepción?", options: ["Que ocupaban demasiado espacio en la casa", "Que costaban demasiado dinero mantenerlos limpios", "Que tenían hechizos que podían contagiar a cualquiera que los tocara", "Que estaban malditos por un obispo", "Que eran los causantes de haber perdido el juicio a su señor"], correct: 4 },
+
+        // CAPÍTULO VII
+        { question: "Capítulo VII: ¿Qué explicación le dieron a Don Quijote sobre la desaparición física de su habitación de libros?", options: ["Que se había quemado en un accidente doméstico", "Que su familia los había vendido para pagar deudas", "Que el sabio Frestón (o un encantador) se la había llevado volando en una nube", "Que los soldados del rey se los incautaron", "Que Sancho Panza los había escondido en el granero"], correct: 2 },
+        { question: "Capítulo VII: ¿Cómo es físicamente Sancho Panza según la breve descripción inicial del texto?", options: ["Un hombre alto, de mirada muy astuta", "Un joven fuerte, atlético y ambicioso por la guerra", "Un labrador vecino, de poca sal en la mollera, de vientre grande y piernas cortas", "Un anciano sabio que dominaba las leyes del campo", "Un hombre delgado, ágil y de tez muy morena"], correct: 2 },
+        { question: "Capítulo VII: ¿Qué medio de transporte utilizó Sancho Panza para acompañar a Don Quijote, al no tener caballo?", options: ["Iba caminando a pie detrás de Rocinante", "Una pequeña carreta de bueyes", "Un caballo viejo prestado por el cura", "Un asno o jumento de carga", "Un buey doméstico de su parcela"], correct: 3 },
+
+        // CAPÍTULO VIII
+        { question: "Capítulo VIII: ¿Cuántos molinos de viento divisaron en el campo que Don Quijote confundió con gigantes?", options: ["Apenas tres o cuatro", "Treinta o cuarenta, o poco más", "Más de cien esparcidos por la llanura", "Exactamente doce grandes molinos", "Cincuenta molinos alineados"], correct: 1 },
+        { question: "Capítulo VIII: Al embestir al primer molino, ¿qué le ocurrió a la lanza de Don Quijote?", options: ["Se clavó en la tierra firmemente", "Se hizo pedazos al chocar contra las aspas en movimiento", "Hirió gravemente la madera del eje central", "Salió volando por los aires intacta", "Se dobló por completo quedando inservible"], correct: 1 },
+        { question: "Capítulo VIII: ¿Con quién se enfrenta Don Quijote al final del capítulo tras cruzarse con unos frailes de San Benito?", options: ["Con un valiente escudero vizcaíno", "Con un caballero andante de la corte francesa", "Con un grupo de bandoleros del camino", "Con el propio conductor del carruaje", "Con un soldado de la Santa Hermandad"], correct: 0 },
+
+        // CAPÍTULO IX
+        { question: "Capítulo IX: ¿Cómo descubre el segundo autor el resto de la historia de Don Quijote que se había interrumpido?", options: ["Se la contó verbalmente un familiar de Alonso Quijano", "La leyó en una biblioteca real de Madrid", "Encontró unos cuadernos viejos escritos en arábigo en el Alcaná de Toledo", "La soñó una noche de tormenta", "La halló en el archivo de la iglesia de la Mancha"], correct: 2 },
+        { question: "Capítulo IX: ¿Quién es el historiador original arábigo a quien se le atribuye la crónica del Quijote?", options: ["Alonso de Avellaneda", "Cide Hamete Benengeli", "Abenamar del Toboso", "Averroes de la Mancha", "Al-Mutamid de Sevilla"], correct: 1 },
+        { question: "Capítulo IX: ¿Cómo termina el reñido combate entre Don Quijote y el vizcaíno según la continuación del relato?", options: ["Don Quijote cae derrotado y pide clemencia", "Sancho Panza interviene y noquea al vizcaíno por la espalda", "Ambos deciden suspender la pelea y hacerse amigos", "Don Quijote vence al vizcaíno y le perdona la vida a ruego de las señoras del coche", "El vizcaíno escapa corriendo a pie por el monte"], correct: 3 },
+
+        // CAPÍTULO X
+        { question: "Capítulo X: ¿Qué herida física sufrió Don Quijote en su violento combate contra el vizcaíno?", options: ["Le rompieron una pierna de gravedad", "Perdió tres dientes de la boca", "Recibió una estocada profunda en el hombro", "Le llevaron (cortaron) la mitad de una oreja y destrozaron el casco", "Sufrió una herida leve en la mano derecha"], correct: 3 },
+        { question: "Capítulo X: ¿Cuál es la propiedad extraordinaria del Bálsamo de Fierabrás, según le explica Don Quijote a Sancho?", options: ["Te vuelve invisible ante los ejércitos enemigos", "Con solo dos gotas se puede pegar el cuerpo de un hombre si ha sido cortado en dos", "Da una fuerza descomunal para levantar rocas", "Permite pasar semanas enteras sin comer ni beber", "Sana la locura de cualquier persona de forma inmediata"], correct: 1 },
+        { question: "Capítulo X: ¿Qué juramento solemne hace Don Quijote tras ver su casco destrozado por el vizcaíno?", options: ["Regresar a su casa inmediatamente a descansar", "No hablar con Sancho Panza durante un mes completo", "Ir descalzo hasta el palacio de Dulcinea", "No volver a usar su espada en batallas contra labradores", "No volver a comer pan a manteles ni holgar con su mujer hasta quitarle el casco a otro caballero"], correct: 4 },
+
+        // CAPÍTULO XI
+        { question: "Capítulo XI: ¿Con qué grupo de trabajadores pasan la noche Don Quijote y Sancho Panza al inicio del capítulo?", options: ["Con unos amables cabreros", "Con unos pescadores del río", "Con unos canteros de las montañas", "Con unos soldados reales en retirada", "Con unos pastores de ovejas"], correct: 0 },
+        { question: "Capítulo XI: ¿Qué fruto seco sirvió como inspiración para que Don Quijote diera su famoso discurso sobre la 'Edad de Oro'?", options: ["Unas castañas asadas al fuego", "Un puñado de bellotas avellanadas", "Unas nueces partidas", "Unos higos secos traídos por Sancho", "Unas almendras amargas de la sierra"], correct: 1 },
+        { question: "Capítulo XI: ¿Qué entretenimiento musical reciben de parte de un mozo llamado Antonio durante la cena?", options: ["Un baile típico con castañuelas", "Un recital de flauta travesera antigua", "El canto de un romance de amor acompañado de un rabel", "Unas coplas cómicas sobre los caballeros", "Un solo de guitarra española"], correct: 2 },
+
+        // CAPÍTULO XII
+        { question: "Capítulo XII: ¿Qué trágica noticia trae el mozo del campo que llega a visitar a los cabreros?", options: ["Que la aldea vecina ha sido destruida por un incendio", "Que unos lobos atacaron el rebaño principal", "Que Dulcinea se ha casado con otro hombre", "Que ha muerto el famoso estudiante y pastor rico llamado Grisóstomo", "Que el cura del pueblo ha enfermado de gravedad"], correct: 3 },
+        { question: "Capítulo XII: ¿Por qué razón el difunto Grisóstomo había decidido abandonar sus estudios e irse a vivir al campo?", options: ["Por escapar de la justicia de su pueblo", "Por el amor no correspondido de la hermosa pastora Marcela", "Para aprender los secretos de las hierbas curativas", "Porque perdió toda su fortuna familiar", "Para dedicarse a la caza de animales salvajes"], correct: 1 },
+        { question: "Capítulo XII: ¿Qué profesión u oficio extra tenía Grisóstomo además de ser pastor y estudiante?", options: ["Era un gran astrólogo y componía coplas literarias", "Era cirujano titulado en Salamanca", "Era constructor de molinos de agua", "Era pintor de retablos religiosos", "Era abogado de los derechos del campo"], correct: 0 },
+
+        // CAPÍTULO XIII
+        { question: "Capítulo XIII: ¿Hacia dónde se dirigen los cabreros y Don Quijote al comenzar la mañana?", options: ["A una gran feria de ganado en Toledo", "A la casa del padre de la pastora Marcela", "A la venta fortificada para buscar comida", "A Toledo a comprar nuevos libros de caballerías", "Al entierro de Grisóstomo al pie de la montaña"], correct: 4 },
+        { question: "Capítulo XIII: ¿Con qué viajero a caballo entabla Don Quijote una larga conversación sobre las órdenes de caballería?", options: ["Con un noble duque de la corte", "Con un mercader de telas finas", "Con un hidalgo llamado Vivaldo", "Con un monje que iba en peregrinación", "Con un capitán de los ejércitos reales"], correct: 2 },
+        { question: "Capítulo XIII: ¿Qué decide hacer el grupo con los papeles y versos sueltos que el amigo de Grisóstomo iba a quemar?", options: ["Los queman todos siguiendo la última voluntad del difunto", "Sancho se los guarda para venderlos en la aldea", "Los entierran junto al cuerpo en el foso", "Vivaldo salva algunos de ellos para leerlos y conservarlos", "Los tiran al río que corría cerca"], correct: 3 },
+
+        // CAPÍTULO XIV
+        { question: "Capítulo XIV: ¿Dónde aparece de forma sorpresiva la hermosa Marcela durante el entierro de Grisóstomo?", options: ["Oculta detrás de un árbol llorando en silencio", "En lo alto de la peña donde se cavaba la sepultura", "Cabalgando un caballo blanco directo hacia la tumba", "Sentada junto a las amigas de Grisóstomo", "Caminando entre la multitud vestida de negro"], correct: 1 },
+        { question: "Capítulo XIV: ¿Cuál es el argumento de Marcela para defenderse de las acusaciones por la muerte de Grisóstomo?", options: ["Que Grisóstomo padecía de una enfermedad secreta", "Que todo fue un plan ideado por su tío el cura", "Que ella en realidad amaba en secreto a otro pastor", "Que ella nunca le prometió nada y que el cielo la hizo hermosa pero no obligada a amar", "Que Grisóstomo simuló su propia muerte por orgullo"], correct: 3 },
+        { question: "Capítulo XIV: ¿Qué acción toma Don Quijote inmediatamente después de que Marcela se interna en el bosque?", options: ["Pone su mano en la espada y prohíbe que nadie la siga ni la importune", "Sigue sus pasos corriendo para pedirle matrimonio", "Se burla de sus palabras junto a los cabreros", "Escribe un poema en la corteza de un árbol", "Le ordena a Sancho Panza que vaya a interrogarla"], correct: 0 },
+
+        // CAPÍTULO XV
+        { question: "Capítulo XV: ¿Con los arrieros de qué región tienen Don Quijote y Sancho un violento altercado físico en un prado?", options: ["Unos mercaderes de seda granadinos", "Unos pastores de cabras andaluces", "Unos arrieros gallegos o yangüeses", "Unos soldados de infantería de Segovia", "Unos labradores de tierras toledanas"], correct: 2 },
+        { question: "Capítulo XV: ¿Qué desencadenó la tremenda golpiza que sufrieron Don Quijote y Sancho en el prado?", options: ["Don Quijote intentó cobrarles un peaje de caballería", "Sancho les robó unas provisiones de queso de sus alforjas", "El hidalgo destruyó una de las carretas de carga por error", "Rocinante fue a refocilarse con las yeguas de los arrieros y estos lo apalearon", "Se desató una discusión sobre cuál provincia tenía mejores caballos"], correct: 3 },
+        { question: "Capítulo XV: ¿Cómo transportó Sancho Panza a Don Quijote hacia la siguiente venta, al estar este malherido?", options: ["Cargándolo sobre sus propios hombros", "Arrastrándolo sobre una manta atada a Rocinante", "Pidiendo ayuda a una carreta que pasaba", "Acostado transversalmente sobre su asno o jumento", "Construyendo una camilla improvisada con ramas"], correct: 3 },
+
+        // CAPÍTULO XVI
+        { question: "Capítulo XVI: ¿Quiénes atendieron las múltiples heridas de Don Quijote a su llegada a la venta?", options: ["Un médico profesional que se alojaba allí", "Sancho Panza a solas usando agua del pozo", "La mujer del ventero, su hija y una moza asturiana llamada Maritornes", "Unos monjes que curaban heridos del camino", "Un barbero cirujano que pasaba por la comarca"], correct: 2 },
+        { question: "Capítulo XVI: ¿Cómo era el dormitorio e incómoda cama donde acomodaron a nuestro hidalgo?", options: ["Una lujosa habitación con sábanas de seda fina", "Un rincón limpio en el establo principal junto a las mulas", "Una hamaca colgada entre dos vigas de madera", "Un colchón tirado en el piso de la cocina", "Un camastro hecho de tablones y esteras en un desván de paja"], correct: 4 },
+        { question: "Capítulo XVI: ¿Qué tremenda confusión nocturna ocurre en la oscuridad del desván involucrando a Maritornes?", options: ["Intentó robarle la bolsa de dinero a Sancho", "Don Quijote pensó que era una hermosa princesa enamorada de él y la retuvo de las manos", "Un arriero celoso atacó a Don Quijote pensando que era un fantasma", "Rocinante se escapó rompiendo la puerta de madera", "El ventero descubrió que estaban bebiendo vino sin permiso"], correct: 1 },
+
+        // CAPÍTULO XVII
+        { question: "Capítulo XVII: ¿Qué ingredientes usó Don Quijote en la venta para fabricar el verdadero Bálsamo de Fierabrás?", options: ["Agua destilada, miel de abejas y menta", "Aceite, vino, acíbar y romero", "Vino tinto, ajo machacado y vinagre", "Leche de cabra, sal marina y hojas de olivo", "Manteca de cerdo, resina de pino y alcohol"], correct: 1 },
+        { question: "Capítulo XVII: ¿Qué efecto físico inmediato le produjo el bálsamo a Don Quijote tras bebérselo?", options: ["Le provocó un desmayo de dos días seguidos", "Le dio una fiebre incontrolable de inmediato", "No le produjo absolutamente ningún efecto perceptible", "Comenzó a alucinar con gigantes voladores", "Cayó en un profundo sueño y despertó completamente aliviado y sano"], correct: 4 },
+        { question: "Capítulo XVII: ¿Qué experiencia sufrió Sancho cuando el ventero exigió el pago de la estadía y Don Quijote ya se había ido?", options: ["Fue encerrado en el calabozo de la venta", "Fue manteado (lanzado por los aires con una manta) en el patio por unos tejedores y viles sujetos", "Le confiscaron su querido jumento para siempre", "Le obligaron a lavar los platos durante una semana", "Recibió azotes por parte de los arrieros alojados"], correct: 1 },
+
+        // CAPÍTULO XVIII
+        { question: "Capítulo XVIII: ¿Qué eran en realidad las dos inmensas nubes de polvo que Don Quijote aseguró que eran ejércitos?", options: ["Two grandes tormentas de arena del desierto", "Una división de la caballería real haciendo maniobras", "Una gran caravana de gitanos y mercaderes", "Dos nutridos rebaños de ovejas y carneros que venían por el mismo camino", "Un grupo de carretas de labradores que regresaban del campo"], correct: 3 },
+        { question: "Capítulo XVIII: ¿Cómo reaccionaron los furiosos pastores al ver que Don Quijote atacaba y lanceaba a sus ovejas?", options: ["Huyeron despavoridos dejando el ganado libre", "Intentaron dialogar pacíficamente con Sancho Panza", "Le dispararon una tremenda lluvia de piedras con sus hondas", "Le lazaron con cuerdas para derribarlo de Rocinante", "Llamaron de inmediato a la Santa Hermandad"], correct: 2 },
+        { question: "Capítulo XVIII: ¿Cuántos dientes y muelas calcula Don Quijote que le quedaron en la boca tras las pedradas?", options: ["Le quedaron intactos casi todos", "Perdió únicamente un colmillo del lado derecho", "Le quedó la dentadura completa gracias al yelmo", "No le quedaron más de dos muelas y media en la parte inferior, y ninguna arriba", "Se le cayeron absolutamente todos los dientes de la boca"], correct: 3 },
+
+        // CAPÍTULO XIX
+        { question: "Capítulo XIX: ¿Con qué grupo nocturno tropiezan en la oscuridad, que avanzaba con hachas encendidas?", options: ["Un batallón de soldados de la Santa Hermandad", "Un grupo de brujos haciendo un ritual en el campo", "Unos ladrones transportando un valioso botín oculto", "Una procesión de encamisados que transportaban un cuerpo muerto en una litera", "Un grupo de peregrinos extranjeros perdidos"], correct: 3 },
+        { question: "Capítulo XIX: ¿Qué famoso apelativo o título le otorga Sancho Panza a Don Quijote en este capítulo?", options: ["El Caballero de la Blanca Luna", "El León de la Mancha", "El Caballero de la Triste Figura", "El Caballero del Febo", "El Defensor de los Desvalidos"], correct: 2 },
+        { question: "Capítulo XIX: ¿Cuál fue la razón que dio Sancho para bautizar a Don Quijote con ese nuevo y célebre apelativo?", options: ["Por el aspecto desastrado de su rostro, falto de dientes y desfigurado por los golpes", "Por la hermosa capa morada que vestía", "Por la tristeza de los poemas que le dedicaba a Dulcinea", "Porque la luna iluminaba su rostro pálido", "Porque siempre suspiraba al hablar del pasado"], correct: 0 },
+
+        // CAPÍTULO XX
+        { question: "Capítulo XX: ¿Qué truco usó Sancho para evitar que Don Quijote lo dejara solo investigando el ruido nocturno?", options: ["Le escondió la espada entre los arbustos de noche", "Le dio de beber un somnífero disuelto en agua", "Fingió estar gravemente herido del estómago", "Ató discretamente las piernas de Rocinante con el cabestro de su asno para que no pudiera caminar", "Le aseguró que Dulcinea se le había aparecido en una visión"], correct: 3 },
+        { question: "Capítulo XX: ¿Qué necesidad corporal imprevista tuvo que hacer Sancho debido al terrible miedo que sentía?", options: ["Tuvo que vomitar por el pánico", "Sufrió un ataque de hipo incontrolable de noche", "Se quedó completamente mudo durante horas", "Comenzó a temblar tanto que se le cayó el sombrero", "Tuvo que descargar y hacer sus necesidades mayores sin apartarse un palmo de su señor"], correct: 4 },
+        { question: "Capítulo XX: ¿Cuál fue la reacción de Don Quijote al descubrir de día que el ruido provenía de unos mazos de batán?", options: ["Se echó a reír junto con Sancho de buena gana", "Sintió una profunda vergüenza y luego se enojó muchísimo, propinándole un par de palos a Sancho por burlarse", "Destruyó los batanes con su lanza por venganza", "Se arrodilló a dar gracias al cielo por el milagro", "Decidió buscar al dueño del lugar para comprar los batanes"], correct: 1 }
+    ];
+
+    let currentQuestionsSet = [];
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let selectedThisTurn = false;
+
+    const appContainer = document.getElementById('app-container');
+
+    // Función para mezclar y seleccionar 10 preguntas aleatorias de las 60
+    function prepareQuiz() {
+        const shuffled = [...allQuestions].sort(() => 0.5 - Math.random());
+        currentQuestionsSet = shuffled.slice(0, 10); // Tomamos 10 preguntas por partida
+        currentQuestionIndex = 0;
+        score = 0;
+        loadQuestion();
+    }
+
+    function loadQuestion() {
+        selectedThisTurn = false;
+        const currentData = currentQuestionsSet[currentQuestionIndex];
+        const progressPercent = (currentQuestionIndex / currentQuestionsSet.length) * 100;
+
+        appContainer.innerHTML = `
+            <header>
+                <div class="badge">Capítulos I - XX (5 Opciones)</div>
+                <h1>Quijote Challenge</h1>
+                <div class="progress-bar-container">
+                    <div class="progress-bar" style="width: ${progressPercent}%"></div>
+                </div>
+            </header>
+            <div class="question-text">${currentQuestionIndex + 1}. ${currentData.question}</div>
+            <div class="options-grid" id="options-box"></div>
+            <div class="footer-action">
+                <button class="next-btn" id="next-button">Siguiente pregunta</button>
+            </div>
+        `;
+
+        const optionsBox = document.getElementById('options-box');
+        const nextButton = document.getElementById('next-button');
+
+        // Mapear las opciones originales con su índice para saber cuál es la correcta antes de mezclarlas
+        const optionsWithIndex = currentData.options.map((opt, idx) => ({ text: opt, isCorrect: idx === currentData.correct }));
+        
+        // Mezclamos las alternativas para que cambien de lugar
+        const shuffledOptions = optionsWithIndex.sort(() => 0.5 - Math.random());
+        
+        // Prefijos para las 5 alternativas fijas
+        const prefixes = ["A", "B", "C", "D", "E"];
+
+        shuffledOptions.forEach((option, index) => {
+            const button = document.createElement('button');
+            button.classList.add('option-btn');
+            
+            // Inyectamos el prefijo (A, B, C, D, E) y el texto
+            button.innerHTML = `<span class="option-prefix">${prefixes[index]}.</span> <span>${option.text}</span>`;
+            
+            button.onclick = () => handleSelection(button, option.isCorrect, nextButton);
+            optionsBox.appendChild(button);
+        });
+
+        nextButton.onclick = () => {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < currentQuestionsSet.length) {
+                loadQuestion();
+            } else {
+                showFinalResults();
+            }
+        };
+    }
+
+    function handleSelection(selectedButton, isCorrect, nextButton) {
+        if (selectedThisTurn) return;
+        selectedThisTurn = true;
+
+        const allButtons = document.querySelectorAll('.option-btn');
+        
+        if (isCorrect) {
+            selectedButton.classList.add('correct');
+            score++;
+        } else {
+            selectedButton.classList.add('wrong');
+            // Resaltar cuál era la alternativa correcta basándose en el texto exacto
+            allButtons.forEach(btn => {
+                const currentData = currentQuestionsSet[currentQuestionIndex];
+                const correctText = currentData.options[currentData.correct];
+                // Comparamos el segundo hijo o el texto plano omitiendo el prefijo
+                if (btn.querySelector('span:nth-child(2)').innerText === correctText) {
+                    btn.classList.add('correct');
+                }
+            });
+        }
+
+        allButtons.forEach(btn => btn.style.pointerEvents = 'none');
+        
+        nextButton.style.display = 'block';
+        if (currentQuestionIndex === currentQuestionsSet.length - 1) {
+            nextButton.innerText = "Ver mi resultado final";
+        }
+    }
+
+    function showFinalResults() {
+        let msg = "";
+        const percent = (score / currentQuestionsSet.length) * 100;
+        
+        if (percent === 100) {
+            msg = "¡Nivel absoluto de maestría! Tu memoria es impecable. Has respondido correctamente a las 5 alternativas del texto original sin fallar ni una sola escena.";
+        } else if (percent >= 70) {
+            msg = "¡Excelente lectura! Conoces de maravilla las andanzas del ingenioso hidalgo y las desventuras de Sancho Panza en sus primeras salidas.";
+        } else if (percent >= 40) {
+            msg = "¡Buen intento! Tienes los conceptos claros, pero los encantadores como Frestón han confundido algunas de tus respuestas.";
+        } else {
+            msg = "¡Vaya travesía! Parece que pasaste de largo por varios detalles de la crónica. Te convendría repasar las páginas antes de volver a jugar.";
+        }
+
+        appContainer.innerHTML = `
+            <div class="result-screen">
+                <div class="badge">Resultados</div>
+                <h1>¡Ruta Completada!</h1>
+                <div class="circle-score">${score} / ${currentQuestionsSet.length}</div>
+                <p class="result-msg">${msg}</p>
+                <button class="next-btn" style="display:block; box-shadow:none;" onclick="prepareQuiz()">Jugar otra partida (Nuevas preguntas)</button>
+            </div>
+        `;
+    }
+
+    // Inicializar el juego al cargar la página
+    prepareQuiz();
+</script>
+
+</body>
+</html>
